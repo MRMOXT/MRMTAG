@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MRMTAG</title>
+  <meta name="description" content="MRMTAG">
+  <style>
+    :root{--bg1:#09111d;--bg2:#02050b;--panel:rgba(8,16,30,.62);--line:rgba(255,255,255,.1);--text:#f4f7fb;--muted:rgba(244,247,251,.72);--accent:#39d1ff;--font:"Segoe UI",Tahoma,sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{min-height:100%}
+    body{font-family:var(--font);color:var(--text);background:radial-gradient(circle at top,rgba(57,209,255,.18),transparent 30%),linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden}
+    body.no-scroll{overflow:hidden}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer;border:0}
+    .page{min-height:100vh;position:relative;overflow:hidden}
+    .bg{position:absolute;inset:-8%;background:center/cover no-repeat;filter:blur(32px) brightness(.34) saturate(1.15);transform:scale(1.08)}
+    .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,5,11,.1),rgba(2,5,11,.86))}
+    .brand{position:fixed;top:18px;right:18px;z-index:3;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.74)}
+    .wrap{position:relative;z-index:1;min-height:100vh;padding:12px}
+    .card{width:100%;min-height:calc(100vh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:18px;backdrop-filter:blur(18px);box-shadow:0 24px 80px rgba(0,0,0,.42)}
+    .badge{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 20px var(--accent)}
+    .art{min-height:0;height:100%;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}
+    .art img{width:100%;height:100%;object-fit:cover;display:block}
+    .art img.playing{animation:pulse 2.8s ease-in-out infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+    h1{font-size:clamp(28px,6vw,44px);line-height:.96;letter-spacing:-.04em}
+    .controls{display:grid;gap:12px}
+    .primary,.secondary,.ghost{border-radius:22px;transition:transform .18s ease,opacity .18s ease}
+    .primary:active,.secondary:active,.ghost:active{transform:scale(.985)}
+    .primary{min-height:clamp(130px,22vh,220px);padding:20px 22px;font-size:clamp(24px,7vw,48px);font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,var(--accent),#baf0ff);color:#03121d}
+    .secondary{display:none;min-height:64px;padding:14px 18px;background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.09)}
+    .secondary.show{display:block}
+    .ghost{min-height:50px;padding:12px 14px;background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.09);font-weight:700}
+    .status{min-height:20px;font-size:13px;color:var(--muted)}
+    .hotspot{position:fixed;top:0;right:0;width:88px;height:88px;z-index:4;opacity:.01}
+    .admin{position:fixed;inset:0;z-index:10;display:none;justify-content:flex-end;background:rgba(2,5,11,.64);backdrop-filter:blur(6px)}
+    .admin.open{display:flex}
+    .panel{width:min(100%,470px);height:100%;overflow:auto;background:rgba(6,12,22,.95);border-left:1px solid rgba(255,255,255,.08);padding:18px}
+    .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .top h2{font-size:20px;letter-spacing:-.03em}
+    .top p{margin-top:6px;font-size:13px;line-height:1.5;color:var(--muted)}
+    .close{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.08);font-size:22px}
+    .stack{display:grid;gap:14px;margin-top:18px}
+    .field{display:grid;gap:8px}
+    .field label,.note{font-size:12px;line-height:1.5;color:var(--muted)}
+    .field input,.field textarea{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--text);outline:none}
+    .field textarea{min-height:84px;resize:vertical}
+    .field input[type=color]{min-height:48px;padding:6px}
+    .split{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .check{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+    .check input{accent-color:var(--accent);width:18px;height:18px}
+    .row{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .danger{color:#ffd7d7;border-color:rgba(255,107,107,.34);background:rgba(255,107,107,.1)}
+    .hidden{display:none!important}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);z-index:20;min-width:min(92vw,360px);padding:14px 16px;border-radius:16px;background:rgba(6,12,22,.94);border:1px solid rgba(255,255,255,.08);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media (max-width:560px){.split,.row{grid-template-columns:1fr}.panel,.card{padding:16px}.card{min-height:calc(100vh - 24px)}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="bg" id="bg"></div>
+    <div class="shade"></div>
+    <div class="brand">designed by mrm</div>
+    <main class="wrap">
+      <section class="card">
+        <div class="badge"><span class="dot"></span><span id="badge">MRMTAG</span></div>
+        <div class="art"><img id="cover" alt="cover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80"></div>
+        <h1 id="title">MRMTAG</h1>
+        <div class="controls">
+          <button class="primary" id="playBtn" type="button">Включить музыку</button>
+          <button class="secondary" id="linkBtn" type="button">Открыть ссылку</button>
+        </div>
+        <div class="status" id="status"> </div>
+      </section>
+    </main>
+    <button class="hotspot" id="hotspot" type="button" aria-label="Open admin"></button>
+    <aside class="admin" id="admin">
+      <section class="panel">
+        <div class="top">
+          <div>
+            <h2>MRMTAG control</h2>
+            <p>Меняй музыку, картинку, текст и пароль без серверной части.</p>
+          </div>
+          <button class="close" id="closeAdmin" type="button">×</button>
+        </div>
+        <div id="login" class="stack">
+          <div class="field">
+            <label for="password">Пароль администратора</label>
+            <input id="password" type="password" placeholder="Введите пароль">
+          </div>
+          <button class="primary" id="loginBtn" type="button">Войти</button>
+          <p class="note">Стартовый пароль: <strong>changeme123</strong>.</p>
+        </div>
+        <div id="editor" class="stack hidden">
+          <div class="field"><label for="fTitle">Заголовок</label><input id="fTitle" type="text"></div>
+          <div class="field"><label for="fSubtitle">Подзаголовок</label><textarea id="fSubtitle"></textarea></div>
+          <div class="split">
+            <div class="field"><label for="fBadge">Верхняя подпись</label><input id="fBadge" type="text"></div>
+            <div class="field"><label for="fAccent">Акцентный цвет</label><input id="fAccent" type="color"></div>
+          </div>
+          <div class="field"><label for="fAudioUrl">Ссылка на аудио</label><input id="fAudioUrl" type="text" placeholder="./audio.mp3 или https://..."></div>
+          <div class="field"><label for="fAudioFile">Или загрузи аудио</label><input id="fAudioFile" type="file" accept="audio/*"></div>
+          <div class="field"><label for="fImageUrl">Ссылка на картинку</label><input id="fImageUrl" type="text" placeholder="./cover.jpg или https://..."></div>
+          <div class="field"><label for="fImageFile">Или загрузи картинку</label><input id="fImageFile" type="file" accept="image/*"></div>
+          <div class="split">
+            <label class="check"><input id="fLoop" type="checkbox"><span>Зациклить трек</span></label>
+            <label class="check"><input id="fShowLink" type="checkbox"><span>Показывать вторую кнопку</span></label>
+          </div>
+          <div class="split">
+            <div class="field"><label for="fButtonText">Текст второй кнопки</label><input id="fButtonText" type="text"></div>
+            <div class="field"><label for="fButtonUrl">Ссылка второй кнопки</label><input id="fButtonUrl" type="text"></div>
+          </div>
+          <div class="field"><label for="fNewPass">Новый пароль панели</label><input id="fNewPass" type="password" placeholder="Оставь пустым, если не меняешь"></div>
+          <div class="field"><label for="fConfirmPass">Повтори новый пароль</label><input id="fConfirmPass" type="password"></div>
+          <p class="note">Для больших mp3 лучше хранить файл отдельно и указывать ссылкой.</p>
+          <div class="row">
+            <button class="ghost" id="saveDraft" type="button">Сохранить локально</button>
+            <button class="ghost" id="exportJson" type="button">Экспорт JSON</button>
+          </div>
+          <div class="row">
+            <button class="ghost" id="importJson" type="button">Импорт JSON</button>
+            <button class="ghost" id="downloadHtml" type="button">Скачать HTML</button>
+          </div>
+          <div class="row">
+            <button class="ghost" id="logout" type="button">Выйти</button>
+            <button class="ghost danger" id="resetDraft" type="button">Сбросить локальные правки</button>
+          </div>
+          <input id="importFile" type="file" accept="application/json" class="hidden">
+        </div>
+      </section>
+    </aside>
+    <audio id="audio" preload="none"></audio>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script>
+    const CONFIG_URL="./soundtag-config.json",DRAFT_KEY="mrmtag-draft",AUTH_KEY="mrmtag-auth",DEFAULT_HASH="494a715f7e9b4071aca61bac42ca858a309524e5864f0920030862a4ae7589be";
+    const defaults={badge:"MRMTAG",title:"MRMTAG",subtitle:"",accentColor:"#39d1ff",imageUrl:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80",audioUrl:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",buttonLabel:"Открыть ссылку",buttonUrl:"",showLinkButton:false,loop:true,adminPasswordHash:DEFAULT_HASH};
+    const s={config:{...defaults},draft:null,remote:null,taps:0,toastTimer:null};
+    const $=id=>document.getElementById(id);
+    const els={bg:$("bg"),cover:$("cover"),badge:$("badge"),title:$("title"),playBtn:$("playBtn"),linkBtn:$("linkBtn"),status:$("status"),audio:$("audio"),admin:$("admin"),hotspot:$("hotspot"),login:$("login"),editor:$("editor"),password:$("password"),toast:$("toast"),importFile:$("importFile")};
+    const form={title:$("fTitle"),subtitle:$("fSubtitle"),badge:$("fBadge"),accent:$("fAccent"),audioUrl:$("fAudioUrl"),audioFile:$("fAudioFile"),imageUrl:$("fImageUrl"),imageFile:$("fImageFile"),loop:$("fLoop"),showLink:$("fShowLink"),buttonText:$("fButtonText"),buttonUrl:$("fButtonUrl"),newPass:$("fNewPass"),confirmPass:$("fConfirmPass")};
+    const toast=t=>{clearTimeout(s.toastTimer);els.toast.textContent=t;els.toast.classList.add("show");s.toastTimer=setTimeout(()=>els.toast.classList.remove("show"),2600)};
+    const hash=async t=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+    const sanit=c=>({badge:String(c.badge||defaults.badge),title:String(c.title||defaults.title),subtitle:String(c.subtitle||defaults.subtitle),accentColor:String(c.accentColor||defaults.accentColor),imageUrl:String(c.imageUrl||defaults.imageUrl),audioUrl:String(c.audioUrl||defaults.audioUrl),buttonLabel:String(c.buttonLabel||defaults.buttonLabel),buttonUrl:String(c.buttonUrl||""),showLinkButton:Boolean(c.showLinkButton),loop:c.loop!==false,adminPasswordHash:String(c.adminPasswordHash||"")});
+    const active=()=>sanit({...defaults,...(s.remote||{}),...(s.draft||{})});
+    const saveText=(name,text,type)=>{const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)};
+    const readData=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("read"));r.readAsDataURL(file)});
+    const syncForm=c=>{form.title.value=c.title;form.subtitle.value=c.subtitle;form.badge.value=c.badge;form.accent.value=c.accentColor;form.audioUrl.value=c.audioUrl;form.imageUrl.value=c.imageUrl;form.loop.checked=!!c.loop;form.showLink.checked=!!c.showLinkButton;form.buttonText.value=c.buttonLabel;form.buttonUrl.value=c.buttonUrl;form.newPass.value="";form.confirmPass.value="";form.audioFile.value="";form.imageFile.value=""};
+    const apply=c=>{s.config=c;document.documentElement.style.setProperty("--accent",c.accentColor);els.bg.style.backgroundImage=`url("${c.imageUrl}")`;els.cover.src=c.imageUrl;els.badge.textContent=c.badge;els.title.textContent=c.title;els.audio.src=c.audioUrl;els.audio.loop=!!c.loop;els.linkBtn.textContent=c.buttonLabel||"Открыть ссылку";els.linkBtn.classList.toggle("show",!!(c.showLinkButton&&c.buttonUrl));els.status.textContent=s.draft?"Черновик применен.":" ";syncForm(c)};
+    const openAdmin=()=>{els.admin.classList.add("open");document.body.classList.add("no-scroll");const auth=sessionStorage.getItem(AUTH_KEY)==="1";els.login.classList.toggle("hidden",auth);els.editor.classList.toggle("hidden",!auth);if(auth)syncForm(s.config);else els.password.focus()};
+    const closeAdmin=()=>{els.admin.classList.remove("open");document.body.classList.remove("no-scroll");els.password.value=""};
+    async function buildFromForm(){const c=sanit({title:form.title.value.trim(),subtitle:form.subtitle.value.trim(),badge:form.badge.value.trim(),accentColor:form.accent.value,audioUrl:form.audioUrl.value.trim(),imageUrl:form.imageUrl.value.trim(),loop:form.loop.checked,showLinkButton:form.showLink.checked,buttonLabel:form.buttonText.value.trim(),buttonUrl:form.buttonUrl.value.trim(),adminPasswordHash:s.config.adminPasswordHash||DEFAULT_HASH});if(form.audioFile.files[0])c.audioUrl=await readData(form.audioFile.files[0]);if(form.imageFile.files[0])c.imageUrl=await readData(form.imageFile.files[0]);if(!c.audioUrl)throw new Error("Укажи аудио.");if(!c.imageUrl)throw new Error("Укажи картинку.");const np=form.newPass.value.trim(),cp=form.confirmPass.value.trim();if(np||cp){if(np.length<6)throw new Error("Пароль должен быть от 6 символов.");if(np!==cp)throw new Error("Пароли не совпадают.");c.adminPasswordHash=await hash(np)}return c}
+    async function init(){try{const r=await fetch(CONFIG_URL,{cache:"no-store"});if(r.ok)s.remote=sanit(await r.json())}catch{}try{const d=localStorage.getItem(DRAFT_KEY);if(d)s.draft=sanit(JSON.parse(d))}catch{}apply(active());updatePlayUi();if(new URLSearchParams(location.search).get("admin")==="1")openAdmin()}
+    function updatePlayUi(){const playing=!els.audio.paused;els.playBtn.textContent=playing?"Пауза":"Включить музыку";els.cover.classList.toggle("playing",playing);els.status.textContent=playing?"Музыка играет.":(s.draft?"Черновик применен.":" ")}
+    $("closeAdmin").addEventListener("click",closeAdmin);
+    els.admin.addEventListener("click",e=>{if(e.target===els.admin)closeAdmin()});
+    els.hotspot.addEventListener("click",()=>{s.taps++;if(s.taps>=5){s.taps=0;openAdmin()}clearTimeout(els.hotspot._t);els.hotspot._t=setTimeout(()=>s.taps=0,1800)});
+    $("loginBtn").addEventListener("click",async()=>{if(!els.password.value.trim())return toast("Введи пароль.");if(await hash(els.password.value.trim())!==(s.config.adminPasswordHash||DEFAULT_HASH))return toast("Неверный пароль.");sessionStorage.setItem(AUTH_KEY,"1");els.login.classList.add("hidden");els.editor.classList.remove("hidden");syncForm(s.config);toast("Панель открыта.")});
+    els.password.addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+    $("saveDraft").addEventListener("click",async()=>{try{const c=await buildFromForm();s.draft=c;localStorage.setItem(DRAFT_KEY,JSON.stringify(c));apply(c);toast("Локальный черновик сохранен.")}catch(e){toast(e.message||"Ошибка сохранения.")}});
+    $("exportJson").addEventListener("click",async()=>{try{const c=await buildFromForm();saveText("soundtag-config.json",`${JSON.stringify(c,null,2)}\n`,"application/json");toast("JSON экспортирован.")}catch(e){toast(e.message||"Ошибка экспорта.")}});
+    $("importJson").addEventListener("click",()=>els.importFile.click());
+    els.importFile.addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const c=sanit(JSON.parse(await file.text()));s.draft=c;localStorage.setItem(DRAFT_KEY,JSON.stringify(c));apply(c);toast("Конфиг импортирован.")}catch{toast("Не удалось прочитать JSON.")}e.target.value=""});
+    $("downloadHtml").addEventListener("click",()=>{saveText("index.html",`<!DOCTYPE html>\n${document.documentElement.outerHTML}`,"text/html");toast("HTML скачан.")});
+    $("resetDraft").addEventListener("click",()=>{localStorage.removeItem(DRAFT_KEY);s.draft=null;apply(active());toast("Локальные правки сброшены.")});
+    $("logout").addEventListener("click",()=>{sessionStorage.removeItem(AUTH_KEY);els.editor.classList.add("hidden");els.login.classList.remove("hidden");toast("Выход выполнен.")});
+    els.playBtn.addEventListener("click",async()=>{try{if(els.audio.paused)await els.audio.play();else els.audio.pause()}catch{toast("Браузер заблокировал старт. Нажми еще раз.")}});
+    els.linkBtn.addEventListener("click",()=>{if(s.config.buttonUrl)window.open(s.config.buttonUrl,"_blank","noopener,noreferrer")});
+    els.audio.addEventListener("play",updatePlayUi);els.audio.addEventListener("pause",updatePlayUi);els.audio.addEventListener("ended",updatePlayUi);
+    addEventListener("keydown",e=>{if(e.key==="Escape"&&els.admin.classList.contains("open"))closeAdmin()});
+    init();
+  </script>
+</body>
+</html>

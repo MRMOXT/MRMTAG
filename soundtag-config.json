@@ -1,0 +1,13 @@
+{
+  "badge": "MRMTAG",
+  "title": "MRMTAG",
+  "subtitle": "",
+  "accentColor": "#39d1ff",
+  "imageUrl": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80",
+  "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+  "buttonLabel": "Открыть ссылку",
+  "buttonUrl": "",
+  "showLinkButton": false,
+  "loop": true,
+  "adminPasswordHash": "494a715f7e9b4071aca61bac42ca858a309524e5864f0920030862a4ae7589be"
+}
